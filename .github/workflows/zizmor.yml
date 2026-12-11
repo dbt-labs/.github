@@ -17,10 +17,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: Scan workflows
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1  # v0.9.2
+      - name: Install pinned uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7  # v10.2.0
         with:
-          min-severity: high
-          advanced-security: false
-          online-audits: false
-          fail-on-no-inputs: false
+          version: "0.12.22"
+          enable-cache: false
+      - name: Scan workflows
+        # The scanned tree is untrusted: ignore its config and ignore comments.
+        run: |
+          rc=0
+          uvx zizmor==1.33.1 --offline --no-config --no-ignores --min-severity high . || rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::zizmor collected no inputs"
+            exit 0
+          fi
+          exit "$rc"
