@@ -23,10 +23,10 @@ jobs:
           version: "0.12.22"
           enable-cache: false
       - name: Scan workflows
-        # The scanned tree is untrusted: ignore its config and ignore comments.
+        # The scanned tree is untrusted: ignore its config, ignore comments and .gitignore.
         run: |
           rc=0
-          uvx zizmor==1.33.1 --offline --no-config --no-ignores --min-severity high . || rc=$?
+          uvx zizmor==1.33.1 --offline --no-config --no-ignores --collect=all --min-severity high . || rc=$?
           if [ "$rc" -eq 3 ]; then
             echo "::warning::zizmor collected no inputs"
             exit 0
